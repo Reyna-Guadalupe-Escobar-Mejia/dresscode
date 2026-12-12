@@ -6,10 +6,10 @@ import type { Outfit } from '../tipos';
 import { Deslizable } from './Deslizable';
 import { Icono } from './Icono';
 
-function Opcion({ o, onElegir }: { o: Outfit; onElegir: (o: Outfit) => void }) {
+function Opcion({ o, onElegir, sucia }: { o: Outfit; onElegir: (o: Outfit) => void; sucia: boolean }) {
   const url = useImagenUrl(o.miniaturaId);
   return (
-    <button className="tarjeta tarjeta-outfit" onClick={() => onElegir(o)} aria-label={`Elegir ${o.nombre}`}>
+    <button className={'tarjeta tarjeta-outfit' + (sucia ? ' sucia' : '')} onClick={() => onElegir(o)} aria-label={`Elegir ${o.nombre}${sucia ? ' (tiene ropa sucia)' : ''}`}>
       <div className="foto">{url && <img src={url} alt="" />}</div>
       <div className="nombre">{o.nombre}</div>
       {o.favorito && <span className="insignia corazon"><Icono nombre="corazon" relleno /></span>}
@@ -21,6 +21,7 @@ function Opcion({ o, onElegir }: { o: Outfit; onElegir: (o: Outfit) => void }) {
 export function SelectorOutfits({ onElegir }: { onElegir: (o: Outfit) => void }) {
   const outfits = useLiveQuery(() => db.outfits.toArray(), []) ?? [];
   const categorias = useLiveQuery(() => db.categorias.orderBy('orden').toArray(), []) ?? [];
+  const sucias = useLiveQuery(async () => new Set((await db.prendas.where('estado').equals('sucia').toArray()).map((p) => p.id)), []) ?? new Set<string>();
   const [cat, setCat] = useState<string | null>(null);
   const [fav, setFav] = useState(false);
   const lista = useMemo(() => outfits
@@ -39,7 +40,7 @@ export function SelectorOutfits({ onElegir }: { onElegir: (o: Outfit) => void })
       </Deslizable>
       {lista.length === 0
         ? <p className="texto-suave">No hay outfits con este filtro.</p>
-        : <div className="rejilla">{lista.map((o) => <Opcion key={o.id} o={o} onElegir={onElegir} />)}</div>}
+        : <div className="rejilla">{lista.map((o) => <Opcion key={o.id} o={o} onElegir={onElegir} sucia={o.piezas.some((p) => sucias.has(p.prendaId))} />)}</div>}
     </>
   );
 }

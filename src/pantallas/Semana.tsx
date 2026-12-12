@@ -16,10 +16,10 @@ import { Icono } from '../componentes/Icono';
 import { SelectorOutfits } from '../componentes/SelectorOutfits';
 import type { DiaPlan, Outfit, PlanSemanal, Prenda } from '../tipos';
 
-function Miniatura({ id, chica }: { id?: string; chica?: boolean }) {
+function Miniatura({ id, chica, sucia }: { id?: string; chica?: boolean; sucia?: boolean }) {
   const url = useImagenUrl(id);
   return (
-    <div className={'mini-outfit' + (chica ? ' chica' : '')}>
+    <div className={'mini-outfit' + (chica ? ' chica' : '') + (sucia ? ' sucia' : '')} title={sucia ? 'Tiene ropa sucia' : undefined}>
       {url ? <img src={url} alt="" /> : <Icono nombre="mas_simple" />}
     </div>
   );
@@ -110,7 +110,7 @@ export function Semana() {
             <div className="dia-todos">
               {delDia.map(({ p, d }) => (
                 <button key={p.id} className="dia-todos-item" onClick={() => { setPlanActivo(p.id); abrir(p.id, fecha); }}>
-                  <Miniatura id={miniDe(d)} chica />
+                  <Miniatura id={miniDe(d)} chica sucia={!usado(d) && prendasSuciasDe(piezasDe(d).map((p) => p.prendaId), mapaPrendas).length > 0} />
                   <span><b>{p.nombre}</b>{nombreDe(d) || d!.nota}</span>
                 </button>
               ))}
@@ -125,7 +125,7 @@ export function Semana() {
       <button key={fecha} className={'dia panel' + (esHoy ? ' hoy' : '') + (pasado ? ' pasado' : '')} onClick={() => abrir(planId, fecha)}>
         {encabezado}
         <div className="dia-cuerpo">
-          <Miniatura id={miniDe(d)} />
+          <Miniatura id={miniDe(d)} sucia={!usado(d) && !pasado && sucias.length > 0} />
           <div className="dia-texto">
             <strong>{nombreDe(d) || 'Elegir outfit'}</strong>
             {d?.nota && <span className="dia-nota">“{d.nota}”</span>}
@@ -179,7 +179,7 @@ export function Semana() {
             </div>
             {(diaAbierto?.outfitId || diaAbierto?.piezas) && (
               <div className="dia-elegido panel">
-                <Miniatura id={miniDe(diaAbierto)} />
+                <Miniatura id={miniDe(diaAbierto)} sucia={!usado(diaAbierto) && prendasSuciasDe(piezasDe(diaAbierto).map((p) => p.prendaId), mapaPrendas).length > 0} />
                 <div className="dia-texto">
                   <strong>{nombreDe(diaAbierto)}</strong>
                   {usado(diaAbierto) ? <span className="dia-ok">✓ Ya está en tu diario</span> : (

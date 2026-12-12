@@ -573,3 +573,25 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .retocar-modos button.activo { background: var(--rosa-fuerte); color: #fff; }
 .retocar-modos button:disabled { opacity: .4; }
 @media (min-width: 700px) { .retocar-zona .retocar-hoja { max-width: min(100%, 70vh); } }
+
+/* modo seleccionar */
+.tarjeta.seleccionable { cursor: pointer; text-align: left; }
+.tarjeta.seleccionable.marcada { background: var(--rosa-fuerte); transform: scale(.96); transition: transform .12s; }
+.marca-sel { position: absolute; left: 8px; bottom: 30px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 250, 243, .9);
+  border: 2.5px solid var(--contorno); display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 14px; z-index: 2; }
+.marca-sel.marcada { background: var(--rosa-fuerte); border-color: var(--blanco); box-shadow: 0 0 0 2px var(--contorno); }
+.tarjeta.sucia.marcada .foto { opacity: .7; }
+.barra-seleccion { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 520px;
+  padding: 8px 8px calc(var(--safe-bottom) + 8px); background: var(--crema); border-top: 2.5px solid var(--contorno);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; box-shadow: 0 -6px 16px rgba(125, 40, 72, .15); }
+.barra-seleccion button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border-radius: 12px; background: var(--blanco);
+  border: 2px solid var(--contorno); box-shadow: 0 2px 0 var(--contorno); color: var(--contorno); font-family: var(--font-juego); font-weight: 600; font-size: 11px; }
+.barra-seleccion button svg { width: 20px; height: 20px; }
+.barra-seleccion button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.barra-seleccion button.peligro { color: var(--peligro); border-color: var(--peligro); box-shadow: 0 2px 0 var(--peligro); }
+.barra-seleccion button:disabled { opacity: .45; }
+@media (min-width: 700px) { .barra-seleccion { max-width: 760px; border: 2.5px solid var(--contorno); border-bottom: none; border-radius: 18px 18px 0 0; } }
+.menu-item:disabled { opacity: .5; }
+/* outfits con ropa sucia, en gris */
+.mini-outfit.sucia img { opacity: .45; filter: saturate(.35); }
+.mini-outfit.sucia { background: #e4d6dc; }

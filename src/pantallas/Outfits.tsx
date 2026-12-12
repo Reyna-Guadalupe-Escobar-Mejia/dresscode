@@ -9,20 +9,36 @@ import { Encabezado, Hoja } from '../componentes/comunes';
 import { Icono } from '../componentes/Icono';
 import { Deslizable } from '../componentes/Deslizable';
 import { MiniPaleta } from '../componentes/Paleta';
+import { MarcaSeleccion, useSeleccion, useToqueLargo } from '../componentes/Seleccion';
+import { AccionesOutfits } from '../componentes/AccionesLote';
+import type { SeleccionTarjeta } from '../componentes/TarjetaPrenda';
 import type { CategoriaOutfit, Outfit, Prenda } from '../tipos';
 
-export function TarjetaOutfit({ outfit, sucias, grande, prendas }: { outfit: Outfit; sucias: boolean; grande?: boolean; prendas: Map<string, Prenda> }) {
+export function TarjetaOutfit({ outfit, sucias, grande, prendas, seleccion }: {
+  outfit: Outfit; sucias: boolean; grande?: boolean; prendas: Map<string, Prenda>; seleccion?: SeleccionTarjeta;
+}) {
   const url = useImagenUrl(outfit.miniaturaId);
-  return (
-    <Link to={`/outfit/${outfit.id}`} className={'tarjeta tarjeta-outfit' + (grande ? ' grande' : '')}
-      aria-label={`${outfit.nombre}${outfit.favorito ? ', favorito' : ''}${sucias ? ', tiene prendas sucias' : ''}`}>
+  const largo = useToqueLargo(() => seleccion?.empezar());
+  const clase = 'tarjeta tarjeta-outfit' + (grande ? ' grande' : '') + (sucias ? ' sucia' : '');
+  const etiqueta = `${outfit.nombre}${outfit.favorito ? ', favorito' : ''}${sucias ? ', tiene prendas sucias' : ''}`;
+  const contenido = (
+    <>
       <div className="foto">{url && <img src={url} alt="" loading="lazy" />}</div>
       <MiniPaleta prendas={outfit.piezas.map((p) => prendas.get(p.prendaId)).filter((x): x is Prenda => !!x)} />
       <div className="nombre">{outfit.nombre}</div>
       {sucias && <span className="insignia cesta" title="Tiene prendas sucias"><Icono nombre="cesta" /></span>}
       {outfit.favorito && <span className="insignia corazon" title="Favorito"><Icono nombre="corazon" relleno /></span>}
-    </Link>
+    </>
   );
+  if (seleccion?.activa) {
+    return (
+      <button className={clase + ' seleccionable' + (seleccion.marcada ? ' marcada' : '')} onClick={seleccion.alternar} aria-pressed={seleccion.marcada} aria-label={etiqueta}>
+        {contenido}
+        <MarcaSeleccion marcada={seleccion.marcada} />
+      </button>
+    );
+  }
+  return <Link to={`/outfit/${outfit.id}`} className={clase} aria-label={etiqueta} {...(seleccion ? largo : {})}>{contenido}</Link>;
 }
 
 export function Outfits() {
@@ -35,6 +51,7 @@ export function Outfits() {
   const lista = useMemo(() => filtrarOutfits(outfits ?? [], f), [outfits, f]);
   const [azar, setAzar] = useState<Outfit | null>(null);
   const [editarCats, setEditarCats] = useState(false);
+  const sel = useSeleccion();
 
   if (!outfits) return <div className="pantalla" />;
 
@@ -46,9 +63,19 @@ export function Outfits() {
 
   return (
     <div className="pantalla">
-      <Encabezado titulo="Mis outfits">
-        <button className="boton-icono" onClick={() => setEditarCats(true)} aria-label="Organizar categorías"><Icono nombre="secciones" /></button>
-      </Encabezado>
+      {sel.activa ? (
+        <Encabezado titulo={sel.ids.length ? `${sel.ids.length} seleccionado${sel.ids.length === 1 ? '' : 's'}` : 'Selecciona outfits'}>
+          <button className="chip" onClick={() => sel.setIds(sel.ids.length === lista.length ? [] : lista.map((o) => o.id))}>
+            {sel.ids.length === lista.length ? 'Ninguno' : 'Todos'}
+          </button>
+          <button className="boton-icono" onClick={sel.salir} aria-label="Salir de seleccionar"><Icono nombre="cerrar" /></button>
+        </Encabezado>
+      ) : (
+        <Encabezado titulo="Mis outfits">
+          {outfits.length > 0 && <button className="boton-icono" onClick={() => sel.empezar()} aria-label="Seleccionar outfits"><Icono nombre="seleccionar" /></button>}
+          <button className="boton-icono" onClick={() => setEditarCats(true)} aria-label="Organizar categorías"><Icono nombre="secciones" /></button>
+        </Encabezado>
+      )}
 
       <Deslizable className="chips" role="group" aria-label="Categorías">
         <button className={'chip' + (f.soloFavoritos ? ' activo' : '')} aria-pressed={f.soloFavoritos}
@@ -62,7 +89,7 @@ export function Outfits() {
         ))}
       </Deslizable>
 
-      {outfits.length > 0 && (
+      {outfits.length > 0 && !sel.activa && (
         <button className="btn bloque" style={{ marginBottom: 16 }} onClick={aleatorio}>
           <Icono nombre="dado" /> Elegir uno al azar{f.categoriaId || f.soloFavoritos ? ' de este filtro' : ''}
         </button>
@@ -77,8 +104,11 @@ export function Outfits() {
       ) : lista.length === 0 ? (
         <div className="vacio"><h3>Nada por aquí</h3><p className="texto-suave">No hay outfits con este filtro.</p></div>
       ) : (
-        <div className="rejilla dos">{lista.map((o) => <TarjetaOutfit key={o.id} outfit={o} sucias={outfitTieneSucias(o, mapa)} prendas={mapa} />)}</div>
+        <div className="rejilla dos">{lista.map((o) => <TarjetaOutfit key={o.id} outfit={o} sucias={outfitTieneSucias(o, mapa)} prendas={mapa}
+          seleccion={{ activa: sel.activa, marcada: sel.ids.includes(o.id), alternar: () => sel.alternar(o.id), empezar: () => sel.empezar(o.id) }} />)}</div>
       )}
+
+      {sel.activa && <AccionesOutfits ids={sel.ids} outfits={outfits} salir={sel.salir} />}
 
       <Hoja titulo="¿Qué me pongo?" abierta={!!azar} onCerrar={() => setAzar(null)}>
         {azar && (

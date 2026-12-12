@@ -12,6 +12,8 @@ import { RuedaColor } from '../componentes/RuedaColor';
 import { TarjetaPrenda } from '../componentes/TarjetaPrenda';
 import { BannerInstalar } from '../componentes/BannerInstalar';
 import { BannerRespaldo } from '../componentes/BannerRespaldo';
+import { useSeleccion } from '../componentes/Seleccion';
+import { AccionesPrendas } from '../componentes/AccionesLote';
 import type { EstadoPrenda, Temporada } from '../tipos';
 
 /** Colores rápidos: cada uno busca con una tolerancia amplia alrededor de un tono típico. */
@@ -29,6 +31,7 @@ export function Armario() {
   const [colorRueda, setColorRueda] = useState(f.color ?? '#f0468f');
   const [tolRueda, setTolRueda] = useState(f.tolerancia);
   const [hojaFiltros, setHojaFiltros] = useState(false);
+  const sel = useSeleccion();
 
   const lista = useMemo(() => filtrarPrendas(prendas ?? [], f), [prendas, f]);
   const marcas = useMemo(() => [...new Set((prendas ?? []).map((p) => p.marca))].sort(), [prendas]);
@@ -40,11 +43,21 @@ export function Armario() {
 
   return (
     <div className="pantalla">
-      <Encabezado titulo="Mi armario">
-        <button className={'boton-icono' + (extra ? ' activo' : '')} onClick={() => setHojaFiltros(true)} aria-label="Más filtros">
-          <Icono nombre="filtros" />
-        </button>
-      </Encabezado>
+      {sel.activa ? (
+        <Encabezado titulo={sel.ids.length ? `${sel.ids.length} seleccionada${sel.ids.length === 1 ? '' : 's'}` : 'Selecciona prendas'}>
+          <button className="chip" onClick={() => sel.setIds(sel.ids.length === lista.length ? [] : lista.map((p) => p.id))}>
+            {sel.ids.length === lista.length ? 'Ninguna' : 'Todas'}
+          </button>
+          <button className="boton-icono" onClick={sel.salir} aria-label="Salir de seleccionar"><Icono nombre="cerrar" /></button>
+        </Encabezado>
+      ) : (
+        <Encabezado titulo="Mi armario">
+          {prendas.length > 0 && <button className="boton-icono" onClick={() => sel.empezar()} aria-label="Seleccionar prendas"><Icono nombre="seleccionar" /></button>}
+          <button className={'boton-icono' + (extra ? ' activo' : '')} onClick={() => setHojaFiltros(true)} aria-label="Más filtros">
+            <Icono nombre="filtros" />
+          </button>
+        </Encabezado>
+      )}
       <BannerInstalar />
       <BannerRespaldo />
 
@@ -97,10 +110,13 @@ export function Armario() {
           <button className="btn" onClick={limpiarFiltros}>Quitar todos los filtros</button>
         </div>
       ) : (
-        <div className="rejilla">{lista.map((p) => <TarjetaPrenda key={p.id} prenda={p} />)}</div>
+        <div className="rejilla">{lista.map((p) => <TarjetaPrenda key={p.id} prenda={p}
+          seleccion={{ activa: sel.activa, marcada: sel.ids.includes(p.id), alternar: () => sel.alternar(p.id), empezar: () => sel.empezar(p.id) }} />)}</div>
       )}
 
-      <Link to="/prenda/nueva" className="fab" aria-label="Agregar prenda"><Icono nombre="mas_simple" /></Link>
+      {sel.activa
+        ? <AccionesPrendas ids={sel.ids} prendas={prendas} salir={sel.salir} />
+        : <Link to="/prenda/nueva" className="fab" aria-label="Agregar prenda"><Icono nombre="mas_simple" /></Link>}
 
       <Hoja titulo="Buscar por color" abierta={rueda} onCerrar={() => setRueda(false)}>
         <RuedaColor valor={colorRueda} onCambio={setColorRueda} />
