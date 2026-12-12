@@ -11,6 +11,26 @@
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <title>Dresscode</title>
+    <script>
+      // En tabletas (iPad) la app se dibuja un poco más angosta y el sistema la agranda
+      // hasta llenar la pantalla: así todo se ve más grande y proporcionado.
+      (function () {
+        var meta = document.querySelector('meta[name=viewport]');
+        function ajustar() {
+          var corto = Math.min(screen.width, screen.height), largo = Math.max(screen.width, screen.height);
+          var esTableta = navigator.maxTouchPoints > 1 && corto >= 700;
+          if (!esTableta) return;
+          var horizontal = window.matchMedia('(orientation: landscape)').matches;
+          var ancho = horizontal ? largo : corto;
+          var escala = ancho >= 1100 ? 1.3 : 1.22;
+          var destino = Math.max(720, Math.round(ancho / escala));
+          meta.setAttribute('content', 'width=' + destino + ', viewport-fit=cover');
+        }
+        ajustar();
+        window.addEventListener('orientationchange', function () { setTimeout(ajustar, 200); });
+        window.matchMedia('(orientation: landscape)').addEventListener('change', ajustar);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

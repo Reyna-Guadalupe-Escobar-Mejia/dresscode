@@ -122,8 +122,8 @@ h2.subtitulo { font-family: var(--font-juego); font-weight: 600; font-size: 18px
 .aviso-filtro button { margin-left: auto; color: var(--contorno); font-weight: 800; }
 
 /* ---------- tarjetas ---------- */
-.rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
-.rejilla.dos { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.rejilla.dos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .tarjeta { position: relative; background: var(--rosa-2); border-radius: 14px; border: 2.5px solid var(--contorno); box-shadow: var(--sombra);
   padding: 6px 6px 5px; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
 .tarjeta .foto { width: 100%; aspect-ratio: 1 / 1.15; border-radius: 9px; overflow: hidden; background: var(--blanco); border: 2px solid var(--contorno); display: grid; place-items: center; }
@@ -178,7 +178,7 @@ h2.subtitulo { font-family: var(--font-juego); font-weight: 600; font-size: 18px
 .campo select { background: var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c4466f' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 13px center; padding-right: 34px; }
 .campo textarea { min-height: 90px; resize: vertical; line-height: 1.45; }
 .entrada:focus, .campo select:focus, .campo textarea:focus { box-shadow: 0 0 0 3px rgba(239, 111, 155, .35); }
-.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dos-columnas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .tarjeta-form { background: var(--rosa-3); border: 2.5px solid var(--contorno); border-radius: 16px; padding: 14px 14px 2px; box-shadow: var(--sombra); margin-bottom: 16px; }
 .color-campo { display: flex; align-items: center; gap: 10px; }
 .color-campo .muestra { width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--contorno); flex: none; }
@@ -268,7 +268,7 @@ input[type='range'] { width: 100%; accent-color: var(--rosa-fuerte); height: 30p
 .barra-paleta select { flex: none; height: 28px; border-radius: 8px; border: 2px solid var(--contorno); background: var(--blanco); font-family: var(--font-juego); font-weight: 500; font-size: 13px; padding: 0 6px; color: var(--contorno); }
 .barra-paleta .separador { width: 2px; height: 22px; background: var(--contorno); opacity: .3; flex: none; }
 
-.juego { display: grid; grid-template-columns: 43% 1fr; gap: 8px; align-items: start; }
+.juego { display: grid; grid-template-columns: minmax(0, 43%) minmax(0, 1fr); gap: 8px; align-items: start; }
 
 /* espejo con el personaje */
 .lado-espejo { display: flex; flex-direction: column; gap: 8px; }
@@ -296,9 +296,9 @@ input[type='range'] { width: 100%; accent-color: var(--rosa-fuerte); height: 30p
 .paleta { padding: 6px 8px 8px; }
 .paleta .rotulo { font-family: var(--font-juego); font-weight: 600; font-size: 12px; color: var(--contorno); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
 .paleta .rotulo svg { width: 13px; height: 13px; }
-.paleta .cuadros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.paleta .cuadros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .paleta .cuadros span { aspect-ratio: 1; border-radius: 6px; border: 2px solid var(--contorno); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12); }
-.paleta.grande .cuadros { grid-template-columns: repeat(8, 1fr); gap: 7px; }
+.paleta.grande .cuadros { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
 .paleta.grande .rotulo { font-size: 14px; }
 
 /* columna de cajones */
@@ -340,13 +340,13 @@ input[type='range'] { width: 100%; accent-color: var(--rosa-fuerte); height: 30p
 .dato b { font-family: var(--font-juego); font-weight: 600; color: var(--contorno); flex: none; }
 .dato span { text-align: right; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
 .dato .punto-color { width: 14px; height: 14px; border-radius: 4px; box-shadow: none; border-width: 1.5px; }
-.herramientas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.herramientas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .herramientas button { height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--contorno); background: var(--blanco); border: 2px solid var(--contorno); box-shadow: 0 2px 0 var(--contorno); }
 .herramientas button svg { width: 18px; height: 18px; }
 .herramientas button.activo { background: var(--rosa-fuerte); color: #fff; }
 .panel-info .btn { min-height: 40px; font-size: 14px; padding: 0 10px; }
 
-.botonera { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+.botonera { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
 .botonera .btn { padding: 0 6px; font-size: 15px; gap: 5px; }
 .linea-interior { display: block; width: 100%; text-align: center; font-size: 12px; font-weight: 700; color: var(--tinta-2); padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -413,7 +413,7 @@ input[type='range'] { width: 100%; accent-color: var(--rosa-fuerte); height: 30p
 .dia-elegido { display: flex; gap: 12px; align-items: center; padding: 10px; }
 .elegir-dia { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
 
-.calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 8px; margin-bottom: 6px; }
+.calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 8px; margin-bottom: 6px; }
 .calendario .cab { text-align: center; font-family: var(--font-juego); font-weight: 600; font-size: 12px; color: var(--contorno); }
 .celda { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; background: var(--blanco); border: 1.5px solid var(--contorno); overflow: hidden; padding: 0; }
 .celda .num { position: absolute; top: 2px; left: 4px; z-index: 1; font-family: var(--font-juego); font-weight: 600; font-size: 11px; color: var(--tinta); text-shadow: 0 0 3px #fff; }
@@ -427,7 +427,7 @@ input[type='range'] { width: 100%; accent-color: var(--rosa-fuerte); height: 30p
 .enlace { align-self: flex-start; font-size: 12.5px; font-weight: 800; color: var(--contorno); text-decoration: underline; margin-top: 2px; }
 
 .tarjeta.elegida { background: var(--rosa-fuerte); }
-.botonera-fija { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 10px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; padding: 10px; background: var(--crema); border: 2.5px solid var(--contorno); border-radius: 16px; box-shadow: var(--sombra); }
+.botonera-fija { position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 10px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 16px; padding: 10px; background: var(--crema); border: 2.5px solid var(--contorno); border-radius: 16px; box-shadow: var(--sombra); }
 .botonera-fija .btn { min-height: 44px; font-size: 14px; padding: 0 8px; }
 .dia-elegido .btn { white-space: nowrap; padding: 0 10px; }
 /* flechita para volver en las ventanitas emergentes */
@@ -453,7 +453,7 @@ a.registro { text-decoration: none; color: inherit; }
 .herramientas-foto { padding: 10px 12px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
 .herramientas-foto .rotulo { font-family: var(--font-juego); font-weight: 600; font-size: 13px; color: var(--contorno); text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
 .herramientas-foto .rotulo svg { width: 15px; height: 15px; }
-.herr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.herr-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .herr-grid .btn { min-height: 40px; font-size: 13px; padding: 0 8px; }
 .fondo-cuadros, .detalle-foto { background-color: #fff; background-image: linear-gradient(45deg, #fbeff3 25%, transparent 25%, transparent 75%, #fbeff3 75%), linear-gradient(45deg, #fbeff3 25%, transparent 25%, transparent 75%, #fbeff3 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
 .espejo.trabajando svg { animation: girar 1.6s linear infinite; }
@@ -468,7 +468,7 @@ button.registro { width: 100%; text-align: left; }
 .pieza-cabeza div { display: flex; flex-direction: column; }
 .pieza-cabeza strong { font-family: var(--font-juego); font-weight: 600; font-size: 15px; }
 .pieza-cabeza span { font-size: 12.5px; color: var(--tinta-2); }
-.coincidencias { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.coincidencias { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .coincidencia { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; background: var(--blanco); border: 2px solid var(--contorno); }
 .coincidencia.elegida { background: #fff2c7; box-shadow: 0 0 0 2px var(--oro); }
 .coincidencia .foto { width: 100%; aspect-ratio: 1; display: grid; place-items: center; }
@@ -481,3 +481,64 @@ button.registro { width: 100%; text-align: left; }
 .muestra-wish { width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--contorno); flex: none; display: grid; place-items: center; color: #fff; }
 .muestra-wish svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
 button.color-campo { width: 100%; text-align: left; font-weight: 700; }
+
+/* ==========================================================================
+   Tamaños: nada se sale de la pantalla (iPhone) y en pantallas grandes (iPad)
+   la app ocupa todo el ancho.
+   ========================================================================== */
+html, body { overflow-x: hidden; max-width: 100%; }
+.app { overflow-x: clip; }
+
+/* las fotos llenan su cuadro sin empujarlo (Safari usaba su tamaño original) */
+.tarjeta, .tarjeta .foto, .coincidencia, .marco-foto, .mini-prenda, .panel-info, .lado-cajones, .lado-espejo,
+.fila-botones > *, .botonera > *, .dos-columnas > *, .herr-grid > *, .herramientas > *, .dato span, .dia-texto { min-width: 0; }
+.tarjeta .foto, .coincidencia .foto, .marco-foto, .mini-prenda, .mini-outfit, .celda { position: relative; overflow: hidden; }
+.tarjeta .foto img, .coincidencia .foto img, .mini-outfit img, .celda img {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.tarjeta .foto img, .coincidencia .foto img { object-fit: contain; padding: 4px; }
+.marco-foto img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); object-fit: contain; }
+.mini-prenda img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; }
+.detalle-foto img, .vista-foto img { width: 100%; height: auto; max-height: 46vh; object-fit: contain; }
+.detalle-foto.outfit img { height: 100%; max-height: none; }
+
+/* flechitas de las barras: un fondo suave para que no se encimen con el texto */
+.flecha-desl.der { box-shadow: 0 2px 0 var(--contorno), -10px 0 10px 2px var(--crema); }
+.flecha-desl.izq { box-shadow: 0 2px 0 var(--contorno), 10px 0 10px 2px var(--crema); }
+.deslizable.dentro .flecha-desl.der { box-shadow: 0 2px 0 var(--contorno), -10px 0 10px 2px var(--rosa-2); }
+.deslizable.dentro .flecha-desl.izq { box-shadow: 0 2px 0 var(--contorno), 10px 0 10px 2px var(--rosa-2); }
+
+/* ---------- pantallas grandes (iPad, computadora) ---------- */
+@media (min-width: 700px) {
+  .app { max-width: none; margin: 0; min-height: 100%; border-radius: 0; border-top: none; border-bottom: none; }
+  .tabbar { max-width: none; }
+  .tab { max-width: 160px; }
+  .fab { right: 28px; }
+  .pantalla { padding-left: 22px; padding-right: 22px; }
+  .barra-ventana { margin-left: -22px; margin-right: -22px; padding-left: 16px; padding-right: 16px; }
+  .chips { margin-left: -22px; margin-right: -22px; padding-left: 22px; padding-right: 22px; }
+  .rejilla { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .rejilla.dos { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+  .hoja { max-width: 680px; }
+  .dias, .registros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu { max-width: 760px; }
+  /* páginas de detalle y formularios: centradas para que se lean cómodas */
+  .pantalla.sin-tabs > :not(.barra-ventana) { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .detalle-foto img { max-height: 52vh; }
+  /* vestidor: espejo grande a la izquierda, cajones a la derecha */
+  .vestidor { padding-left: 22px; padding-right: 22px; }
+  .vestidor .barra-ventana { margin-left: -22px; margin-right: -22px; }
+  .juego { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; }
+  .lado-espejo { max-width: 560px; width: 100%; justify-self: center; }
+  .mini-prenda { width: calc((100% - 15px) / 4); }
+  .cajon .flechita { width: 24px; }
+  .calendario { max-width: 760px; margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 1100px) {
+  .mini-prenda { width: calc((100% - 20px) / 5); }
+  .dias { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* que el espejo y la foto de la prenda nunca sean más altos que la pantalla (iPad horizontal) */
+@media (min-width: 700px) {
+  .lado-espejo { max-width: min(560px, calc((100vh - 250px) * 2 / 3)); }
+  .marco-foto { width: min(100% - 8px, 42vh); margin-left: auto; margin-right: auto; }
+}
