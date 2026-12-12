@@ -4,7 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { useApp } from '../app/estado';
 import { actualizarPrenda, alternarFavorita, eliminarPrenda, ponerFotoLimpia } from '../servicios/prendas';
-import { quitarFondo } from '../servicios/fondo';
+import { guardarLienzoLimpio, quitarFondo } from '../servicios/fondo';
+import { Retocar } from '../componentes/Retocar';
 import { lavadoDe } from '../servicios/lavado';
 import { analizar } from '../servicios/agregar';
 import { ErrorIA, reconstruirPrenda } from '../servicios/ia';
@@ -23,6 +24,11 @@ export function PrendaDetalle() {
   const url = useImagenUrl(prenda?.imagenLimpiaId ?? prenda?.imagenOriginalId);
   const [borrar, setBorrar] = useState(false);
   const [trabajando, setTrabajando] = useState('');
+  const [retocar, setRetocar] = useState<{ limpia: Blob; fuente?: Blob } | null>(null);
+  const abrirRetoque = async () => {
+    const [l, f] = await db.imagenes.bulkGet([prenda!.imagenLimpiaId!, prenda!.imagenFuenteId ?? '']);
+    if (l) setRetocar({ limpia: l.blob, fuente: f?.blob });
+  };
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   const cupo = useCupoIA();
   const original = async () => (await db.imagenes.get(prenda!.imagenOriginalId))!.blob;
@@ -35,7 +41,7 @@ export function PrendaDetalle() {
   const sinFondo = () => tarea(async () => {
     setTrabajando('Quitando el fondo…');
     const r = await quitarFondo(await original(), setTrabajando);
-    await ponerFotoLimpia(prenda!, r.limpia, r.miniatura);
+    await ponerFotoLimpia(prenda!, r.limpia, r.miniatura, false, r.fuente);
     return 'Listo, ya no tiene fondo ✨';
   });
   const llenarFicha = () => tarea(async () => {
@@ -54,7 +60,7 @@ export function PrendaDetalle() {
     setTrabajando('La IA está creando la foto tipo catálogo…');
     const nueva = await reconstruirPrenda(await original(), prenda!.nombre);
     const r = await quitarFondo(nueva, setTrabajando);
-    await ponerFotoLimpia(prenda!, r.limpia, r.miniatura, true);
+    await ponerFotoLimpia(prenda!, r.limpia, r.miniatura, true, r.fuente);
     return 'Foto reconstruida ✨';
   });
 
@@ -96,7 +102,8 @@ export function PrendaDetalle() {
         <span className="rotulo"><Icono nombre="destello" /> Mejorar foto y ficha</span>
         {trabajando ? <p className="texto-suave" role="status">{trabajando}</p> : (
           <div className="herr-grid">
-            {!prenda.imagenLimpiaId && <button className="btn" onClick={sinFondo}>Quitar fondo</button>}
+            {prenda.imagenLimpiaId && <button className="btn" onClick={abrirRetoque}>Retocar recorte</button>}
+            <button className="btn" onClick={sinFondo}>{prenda.imagenLimpiaId ? 'Volver a quitar el fondo' : 'Quitar fondo'}</button>
             <button className="btn" disabled={!cupo?.hayClave || cupo.quedan === 0} onClick={llenarFicha}>Llenar ficha con IA</button>
             <button className="btn" disabled={!cupo?.hayClave || cupo.quedan === 0} onClick={reconstruir}>Reconstruir con IA</button>
           </div>
@@ -108,6 +115,16 @@ export function PrendaDetalle() {
         <button className="btn peligro" onClick={() => setBorrar(true)}><Icono nombre="basura" /> Eliminar</button>
         <Link className="btn primario" to={`/prenda/${prenda.id}/editar`}><Icono nombre="editar" /> Editar</Link>
       </div>
+
+      {retocar && (
+        <Retocar limpia={retocar.limpia} fuente={retocar.fuente} onCancelar={() => setRetocar(null)}
+          onGuardar={async (c) => {
+            const r = await guardarLienzoLimpio(c);
+            await ponerFotoLimpia(prenda, r.limpia, r.miniatura);
+            setRetocar(null);
+            avisar('Recorte retocado ✨');
+          }} />
+      )}
 
       <Hoja titulo="¿Eliminar esta prenda?" abierta={borrar} onCerrar={() => setBorrar(false)}>
         <p className="texto-suave" style={{ marginBottom: 18 }}>Se borrará “{prenda.nombre}” y su foto de tu armario. No se puede deshacer.</p>

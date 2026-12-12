@@ -21,7 +21,7 @@ export async function prepararSinFondo(foto: Blob, progreso?: Progreso): Promise
   const base = await procesarFoto(foto, 0);
   try {
     const sf = await quitarFondo(foto, progreso);
-    return { foto: { ...base, limpia: sf.limpia, miniatura: sf.miniatura, colores: sf.colores.length ? sf.colores : base.colores }, conFondo: false };
+    return { foto: { ...base, limpia: sf.limpia, fuente: sf.fuente, miniatura: sf.miniatura, colores: sf.colores.length ? sf.colores : base.colores }, conFondo: false };
   } catch {
     return { foto: base, conFondo: true };
   }

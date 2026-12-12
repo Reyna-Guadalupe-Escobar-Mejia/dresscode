@@ -553,3 +553,23 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .carga-cabeza span { font-size: 12.5px; color: var(--tinta-2); }
 .carga-cuenta { flex: none; min-width: 30px; height: 30px; border-radius: 9px; background: var(--rosa-fuerte); color: #fff; border: 2px solid var(--contorno); display: grid; place-items: center; font-family: var(--font-juego); font-weight: 700; font-size: 14px; }
 @media (min-width: 700px) { .cargas { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; } }
+
+/* retocar recorte (pantalla completa) */
+.retocar { position: fixed; inset: 0; z-index: 90; background: var(--crema); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+.retocar .barra-ventana { position: static; padding-top: 8px; }
+.retocar-zona { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; align-items: flex-start; justify-content: center;
+  background-color: #fff; background-image: linear-gradient(45deg, #fbeff3 25%, transparent 25%, transparent 75%, #fbeff3 75%), linear-gradient(45deg, #fbeff3 25%, transparent 25%, transparent 75%, #fbeff3 75%);
+  background-size: 18px 18px; background-position: 0 0, 9px 9px; }
+.retocar-zona.moviendo { cursor: grab; }
+.retocar-hoja { position: relative; flex: none; max-width: none; max-height: none; }
+.retocar-zona .retocar-hoja { width: 100%; }
+.retocar-hoja canvas, .retocar-guia { position: absolute; inset: 0; width: 100%; height: 100%; }
+.retocar-guia { opacity: .28; pointer-events: none; object-fit: fill; }
+.retocar-controles { flex: none; padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px); background: var(--rosa-3); border-top: 2.5px solid var(--contorno); }
+.retocar-modos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.retocar-modos button { height: 42px; border-radius: 12px; background: var(--blanco); border: 2px solid var(--contorno); box-shadow: 0 2px 0 var(--contorno); color: var(--contorno);
+  font-family: var(--font-juego); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.retocar-modos button svg { width: 17px; height: 17px; }
+.retocar-modos button.activo { background: var(--rosa-fuerte); color: #fff; }
+.retocar-modos button:disabled { opacity: .4; }
+@media (min-width: 700px) { .retocar-zona .retocar-hoja { max-width: min(100%, 70vh); } }

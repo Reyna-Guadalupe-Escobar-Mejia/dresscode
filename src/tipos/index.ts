@@ -36,6 +36,8 @@ export interface Prenda {
   subseccion: string;
   imagenOriginalId: string;
   imagenLimpiaId?: string;
+  /** Foto con fondo, alineada con la limpia: permite restaurar zonas al retocar el recorte. */
+  imagenFuenteId?: string;
   miniaturaId: string;
   limpiadaConIA: boolean;
   colorPrincipal: ColorPrenda;

@@ -8,7 +8,8 @@ import { crearPrenda, fichaVacia, type DatosFicha } from '../servicios/prendas';
 import { analizar, fichaDeDetectada, fotoGirada, prepararDetectada, prepararSinFondo } from '../servicios/agregar';
 import { ErrorIA, dejarPendiente } from '../servicios/ia';
 import type { PrendaDetectada } from '../servicios/iaFormato';
-import { recortar } from '../servicios/fondo';
+import { guardarLienzoLimpio, recortar } from '../servicios/fondo';
+import { Retocar } from '../componentes/Retocar';
 import { useBlobUrl } from '../hooks/useImagen';
 import { Encabezado } from '../componentes/comunes';
 import { ContadorIA, useCupoIA } from '../componentes/ContadorIA';
@@ -52,6 +53,7 @@ export function PrendaNueva() {
   const [progreso, setProgreso] = useState('');
   const [error, setError] = useState<{ texto: string; pendiente: boolean } | null>(null);
   const [nota, setNota] = useState('');
+  const [retocando, setRetocando] = useState(false);
   const urlArchivo = useBlobUrl(archivo);
   const urlFoto = useBlobUrl(foto?.limpia?.blob ?? foto?.original.blob);
 
@@ -240,6 +242,19 @@ export function PrendaNueva() {
           <div className="vista-foto fondo-cuadros" style={{ padding: 10 }}>
             {urlFoto && <img src={urlFoto} alt="Prenda" style={{ maxHeight: '30vh' }} />}
           </div>
+          {foto.limpia && (
+            <button className="btn bloque" style={{ marginBottom: 12, minHeight: 42, fontSize: 14 }} onClick={() => setRetocando(true)}>
+              <Icono nombre="editar" /> ¿Quedó mal el recorte? Retócalo
+            </button>
+          )}
+          {retocando && foto.limpia && (
+            <Retocar limpia={foto.limpia.blob} fuente={foto.fuente?.blob} onCancelar={() => setRetocando(false)}
+              onGuardar={async (c) => {
+                const r = await guardarLienzoLimpio(c);
+                setFoto({ ...foto, limpia: r.limpia, miniatura: r.miniatura });
+                setRetocando(false);
+              }} />
+          )}
           {conIA && <p className="aviso-ia ok">✨ La IA llenó la ficha. Revísala: a veces se equivoca.</p>}
           {nota && <p className="aviso-ia error">{nota}</p>}
           <FichaForm datos={datos} onCambio={setDatos} sugeridos={foto.colores} />

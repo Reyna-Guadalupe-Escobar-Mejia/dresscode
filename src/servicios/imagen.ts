@@ -47,6 +47,7 @@ export function aBlob(c: HTMLCanvasElement, calidad = 0.85, transparente = false
 export interface FotoProcesada {
   original: { blob: Blob; ancho: number; alto: number };
   limpia?: { blob: Blob; ancho: number; alto: number }; // sin fondo
+  fuente?: { blob: Blob; ancho: number; alto: number }; // con fondo, alineada con "limpia"
   miniatura: { blob: Blob; ancho: number; alto: number };
   colores: ColorPrenda[];
 }

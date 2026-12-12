@@ -21,8 +21,8 @@ export async function recortar(foto: Blob, r: Recuadro, margen = 0.04): Promise<
   return aBlob(c, 0.92);
 }
 
-/** Recorta los bordes transparentes y deja un margen parejo. */
-function ajustarBordes(c: HTMLCanvasElement, margen = 0.04): HTMLCanvasElement {
+/** Busca el rectángulo con contenido (no transparente) y le agrega un margen parejo. */
+function bordes(c: HTMLCanvasElement, margen = 0.04) {
   const ctx = c.getContext('2d')!;
   const { width: w, height: h } = c;
   const d = ctx.getImageData(0, 0, w, h).data;
@@ -30,18 +30,37 @@ function ajustarBordes(c: HTMLCanvasElement, margen = 0.04): HTMLCanvasElement {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   }
-  if (x1 < 0) return c; // todo transparente: se deja igual
-  const m = Math.round(Math.max(x1 - x0, y1 - y0) * margen);
+  if (x1 < 0) return { x: 0, y: 0, w, h, m: 0 }; // todo transparente: se deja igual
+  return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, m: Math.round(Math.max(x1 - x0, y1 - y0) * margen) };
+}
+
+/** Copia el mismo rectángulo (con el mismo margen) de un lienzo a uno nuevo. */
+function recortarIgual(c: HTMLCanvasElement | ImageBitmap, r: ReturnType<typeof bordes>, ancho: number, alto: number) {
   const out = document.createElement('canvas');
-  out.width = x1 - x0 + 1 + 2 * m; out.height = y1 - y0 + 1 + 2 * m;
-  out.getContext('2d')!.drawImage(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1, m, m, x1 - x0 + 1, y1 - y0 + 1);
+  out.width = r.w + 2 * r.m; out.height = r.h + 2 * r.m;
+  out.getContext('2d')!.drawImage(c, r.x * (c.width / ancho), r.y * (c.height / alto), r.w * (c.width / ancho), r.h * (c.height / alto), r.m, r.m, r.w, r.h);
   return out;
 }
 
 export interface FotoSinFondo {
   limpia: { blob: Blob; ancho: number; alto: number };
   miniatura: { blob: Blob; ancho: number; alto: number };
+  /** La misma foto CON fondo, recortada y alineada igual que "limpia": sirve para restaurar al retocar. */
+  fuente: { blob: Blob; ancho: number; alto: number };
   colores: ColorPrenda[];
+}
+
+/** A partir de un lienzo ya sin fondo (por ejemplo, después de retocarlo), arma la versión guardable y su miniatura. */
+export async function guardarLienzoLimpio(c: HTMLCanvasElement) {
+  const bmp = await createImageBitmap(c);
+  const chica = dibujar(bmp, 0, 400);
+  bmp.close();
+  const [bg, bc] = await Promise.all([aBlob(c, 0.9, true), aBlob(chica, 0.85, true)]);
+  return {
+    limpia: { blob: bg, ancho: c.width, alto: c.height },
+    miniatura: { blob: bc, ancho: chica.width, alto: chica.height },
+    colores: detectarColores(chica),
+  };
 }
 
 export async function quitarFondo(foto: Blob, progreso?: Progreso): Promise<FotoSinFondo> {
@@ -56,15 +75,14 @@ export async function quitarFondo(foto: Blob, progreso?: Progreso): Promise<Foto
     },
   });
   const img = await abrirFoto(png);
-  const grande = ajustarBordes(dibujar(img, 0, 1600));
+  const sinFondo = dibujar(img, 0, 1600);
   img.close();
-  const bmp = await createImageBitmap(grande);
-  const chica = dibujar(bmp, 0, 400);
-  bmp.close();
-  const [bg, bc] = await Promise.all([aBlob(grande, 0.9, true), aBlob(chica, 0.85, true)]);
-  return {
-    limpia: { blob: bg, ancho: grande.width, alto: grande.height },
-    miniatura: { blob: bc, ancho: chica.width, alto: chica.height },
-    colores: detectarColores(chica),
-  };
+  const r = bordes(sinFondo);
+  const grande = recortarIgual(sinFondo, r, sinFondo.width, sinFondo.height);
+  // la foto original, del mismo tamaño y con el mismo recorte, para poder restaurar zonas al retocar
+  const orig = await abrirFoto(foto);
+  const fuente = recortarIgual(orig, r, sinFondo.width, sinFondo.height);
+  orig.close();
+  const [listo, bf] = await Promise.all([guardarLienzoLimpio(grande), aBlob(fuente, 0.9)]);
+  return { ...listo, fuente: { blob: bf, ancho: fuente.width, alto: fuente.height } };
 }
