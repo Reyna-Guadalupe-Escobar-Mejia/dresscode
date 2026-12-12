@@ -5,6 +5,7 @@ import { db } from '../db/db';
 import { useApp } from '../app/estado';
 import { actualizarPrenda, alternarFavorita, eliminarPrenda, ponerFotoLimpia } from '../servicios/prendas';
 import { quitarFondo } from '../servicios/fondo';
+import { lavadoDe } from '../servicios/lavado';
 import { analizar } from '../servicios/agregar';
 import { ErrorIA, reconstruirPrenda } from '../servicios/ia';
 import { useCupoIA } from '../componentes/ContadorIA';
@@ -71,6 +72,8 @@ export function PrendaDetalle() {
   ];
   opcional.forEach(([k, v]) => v && filas.push([k, v]));
   if (prenda.ubicacion) filas.push(['Ubicación', <><Icono nombre="ubicacion" className="" />{prenda.ubicacion}</>]);
+  const lav = lavadoDe(prenda, seccion?.tipo);
+  filas.push(['Lavado', `${lav.metodo} · ${lav.agua.toLowerCase()} · ${lav.grupo.toLowerCase()}`]);
   filas.push(['Estado', prenda.estado === 'limpia' ? 'Limpia ✨' : 'Sucia · en la cesta']);
   filas.push(['Veces usada', String(prenda.vecesUsada)]);
   if (prenda.ultimoUso) filas.push(['Último uso', new Date(prenda.ultimoUso).toLocaleDateString('es', { day: 'numeric', month: 'long' })]);

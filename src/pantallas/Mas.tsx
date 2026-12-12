@@ -12,6 +12,7 @@ const ITEMS = [
   { a: '/inspiracion', i: 'inspiracion', t: 'Inspiración', d: 'Recrea looks de Pinterest' },
   { a: '/secciones', i: 'secciones', t: 'Organizar secciones', d: 'Crea, renombra u ordena secciones' },
   { a: '/ajustes', i: 'destello', t: 'Inteligencia artificial', d: 'Tu clave de Gemini, intentos y pendientes' },
+  { a: '/respaldo', i: 'compartir', t: 'Respaldo', d: 'Guarda o recupera una copia de todo tu armario' },
 ];
 
 export function Mas() {
@@ -46,7 +47,7 @@ export function Mas() {
           {espacio.persistente ? ' · guardado de forma permanente ✓' : ''}
         </p>
       )}
-      <p className="texto-suave" style={{ textAlign: 'center', marginTop: 6, fontSize: 12 }}>Dresscode v0.4 · fase 4</p>
+      <p className="texto-suave" style={{ textAlign: 'center', marginTop: 6, fontSize: 12 }}>Dresscode v1.0</p>
     </div>
   );
 }

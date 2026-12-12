@@ -30,7 +30,7 @@ export async function prepararSinFondo(foto: Blob, progreso?: Progreso): Promise
 export function fichaDeDetectada(d: PrendaDetectada): DatosFicha {
   return {
     ...fichaVacia(d.seccionId), nombre: d.nombre, subseccion: d.subseccion, colorPrincipal: d.colorPrincipal,
-    coloresSecundarios: d.coloresSecundarios, estampado: d.estampado, marca: d.marca, material: d.material, temporada: d.temporada,
+    coloresSecundarios: d.coloresSecundarios, estampado: d.estampado, marca: d.marca, material: d.material, temporada: d.temporada, lavado: d.lavado,
   };
 }
 

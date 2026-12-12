@@ -16,6 +16,15 @@ export interface ColorPrenda {
 }
 
 export type EstadoPrenda = 'limpia' | 'sucia';
+
+export type MetodoLavado = 'Lavadora' | 'Lavadora (delicado)' | 'A mano' | 'Tintorería';
+export type AguaLavado = 'Fría' | 'Tibia' | 'Caliente';
+export type GrupoColorLavado = 'Blanca' | 'De color' | 'Oscura';
+export interface Lavado {
+  metodo: MetodoLavado;
+  agua: AguaLavado;
+  grupo: GrupoColorLavado;
+}
 export type Temporada = '' | 'Todo el año' | 'Primavera' | 'Verano' | 'Otoño' | 'Invierno';
 
 export interface Prenda {
@@ -42,6 +51,8 @@ export interface Prenda {
   ubicacion: string;
   descripcion: string;
   favorita: boolean;
+  /** Cómo se lava. Si falta (prendas viejas), se sugiere a partir del color y el material. */
+  lavado?: Lavado;
   estado: EstadoPrenda;
   usosAntesDeLavar: number;
   usosDesdeLavado: number;

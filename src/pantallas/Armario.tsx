@@ -11,6 +11,7 @@ import { Deslizable } from '../componentes/Deslizable';
 import { RuedaColor } from '../componentes/RuedaColor';
 import { TarjetaPrenda } from '../componentes/TarjetaPrenda';
 import { BannerInstalar } from '../componentes/BannerInstalar';
+import { BannerRespaldo } from '../componentes/BannerRespaldo';
 import type { EstadoPrenda, Temporada } from '../tipos';
 
 /** Colores rápidos: cada uno busca con una tolerancia amplia alrededor de un tono típico. */
@@ -45,6 +46,7 @@ export function Armario() {
         </button>
       </Encabezado>
       <BannerInstalar />
+      <BannerRespaldo />
 
       <div className="buscador">
         <Icono nombre="buscar" />

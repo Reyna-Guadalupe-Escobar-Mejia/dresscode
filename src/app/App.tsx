@@ -19,6 +19,7 @@ import { RegistroDetalle } from '../pantallas/RegistroDetalle';
 import { Inspiracion, InspiracionDetalle } from '../pantallas/Inspiracion';
 import { Wishlist } from '../pantallas/Wishlist';
 import { Ajustes } from '../pantallas/Ajustes';
+import { Respaldo } from '../pantallas/Respaldo';
 import { cerrarDiasPasados } from '../servicios/diario';
 
 const CON_TABS = ['/', '/vestidor', '/outfits', '/semana', '/mas', '/cesta', '/wishlist', '/diario', '/inspiracion'];
@@ -46,6 +47,7 @@ function Contenido() {
         <Route path="/inspiracion" element={<Inspiracion />} />
         <Route path="/inspiracion/:id" element={<InspiracionDetalle />} />
         <Route path="/ajustes" element={<Ajustes />} />
+        <Route path="/respaldo" element={<Respaldo />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="*" element={<Armario />} />
       </Routes>

@@ -141,6 +141,8 @@ export async function analizarPrendas(foto: Blob, secciones: Seccion[]): Promise
             marca: { type: 'STRING', description: 'Solo si se lee en la foto; si no, "Desconocida"' },
             material: { type: 'STRING' },
             temporada: { type: 'STRING', enum: ['Todo el año', 'Primavera', 'Verano', 'Otoño', 'Invierno'] },
+            lavadoMetodo: { type: 'STRING', enum: ['Lavadora', 'Lavadora (delicado)', 'A mano', 'Tintorería'] },
+            lavadoAgua: { type: 'STRING', enum: ['Fría', 'Tibia', 'Caliente'] },
             recuadro: {
               type: 'OBJECT', description: 'Caja de la prenda en la foto, de 0 a 1000',
               properties: { ymin: { type: 'NUMBER' }, xmin: { type: 'NUMBER' }, ymax: { type: 'NUMBER' }, xmax: { type: 'NUMBER' } },
@@ -157,7 +159,8 @@ export async function analizarPrendas(foto: Blob, secciones: Seccion[]): Promise
 o una persona con varias prendas puestas. Detecta cada prenda o accesorio visible (no la piel ni el fondo).
 Para cada una responde en español: nombre corto, sección (usa uno de estos ids), tipo dentro de la sección,
 color principal con su código hex aproximado, colores secundarios si hay, estampado, marca SOLO si se puede leer
-(si no, "Desconocida"), material probable y temporada en la que más se usa.
+(si no, "Desconocida"), material probable, temporada en la que más se usa y cómo conviene lavarla
+(método y temperatura del agua; si ves la etiqueta de cuidado, úsala).
 También da su recuadro en la foto (ymin, xmin, ymax, xmax en escala 0 a 1000).
 Secciones disponibles:
 ${listaSecciones}`;

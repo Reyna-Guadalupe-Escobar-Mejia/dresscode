@@ -6,6 +6,8 @@ import { nombreColor } from '../servicios/color';
 import type { DatosFicha } from '../servicios/prendas';
 import type { ColorPrenda, Seccion, Temporada } from '../tipos';
 import { Hoja } from './comunes';
+import { AGUAS, GRUPOS, METODOS, lavadoSugerido } from '../servicios/lavado';
+import type { AguaLavado, GrupoColorLavado, MetodoLavado } from '../tipos';
 import { Icono } from './Icono';
 import { RuedaColor } from './RuedaColor';
 
@@ -183,6 +185,39 @@ export function FichaForm({ datos, onCambio, sugeridos = [] }: {
             </select>
           </div>
         </div>
+      </div>
+
+      <div className="tarjeta-form">
+        <span className="etiqueta" style={{ display: 'block', marginBottom: 8 }}>🧺 Lavado</span>
+        {(() => {
+          const lav = datos.lavado ?? lavadoSugerido(datos, seccion?.tipo);
+          const cambiarLav = (c: Partial<typeof lav>) => set('lavado', { ...lav, ...c });
+          return (
+            <>
+              <div className="campo">
+                <label htmlFor="f-metodo">Cómo se lava</label>
+                <select id="f-metodo" value={lav.metodo} onChange={(e) => cambiarLav({ metodo: e.target.value as MetodoLavado })}>
+                  {METODOS.map((m) => <option key={m}>{m}</option>)}
+                </select>
+              </div>
+              <div className="dos-columnas">
+                <div className="campo">
+                  <label htmlFor="f-agua">Agua</label>
+                  <select id="f-agua" value={lav.agua} onChange={(e) => cambiarLav({ agua: e.target.value as AguaLavado })}>
+                    {AGUAS.map((a) => <option key={a}>{a}</option>)}
+                  </select>
+                </div>
+                <div className="campo">
+                  <label htmlFor="f-grupo">Ropa</label>
+                  <select id="f-grupo" value={lav.grupo} onChange={(e) => cambiarLav({ grupo: e.target.value as GrupoColorLavado })}>
+                    {GRUPOS.map((g) => <option key={g}>{g}</option>)}
+                  </select>
+                </div>
+              </div>
+              {!datos.lavado && <p className="ayuda" style={{ marginTop: -6, marginBottom: 12 }}>Sugerido por su color y material. Cámbialo si su etiqueta dice otra cosa.</p>}
+            </>
+          );
+        })()}
       </div>
 
       <div className="tarjeta-form">

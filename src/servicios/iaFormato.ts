@@ -3,7 +3,8 @@
  * elegir modelo, contar intentos y limpiar/validar lo que responde Gemini.
  */
 import { nombreColor } from './color';
-import type { ColorPrenda, Parecido, PiezaInspiracion, Recuadro, Seccion, Temporada } from '../tipos';
+import type { ColorPrenda, Lavado, Parecido, PiezaInspiracion, Recuadro, Seccion, Temporada } from '../tipos';
+import { AGUAS, METODOS, grupoPorColor, lavadoSugerido } from './lavado';
 
 /* ---------- elegir modelos de la lista que da Google para tu clave ---------- */
 const versionDe = (nombre: string) => {
@@ -78,6 +79,7 @@ export interface PrendaDetectada {
   marca: string;
   material: string;
   temporada: Temporada;
+  lavado: Lavado;
   recuadro?: Recuadro;
 }
 
@@ -91,16 +93,22 @@ export function normalizarPrendas(json: unknown, secciones: Seccion[]): PrendaDe
     const estampado = ESTAMPADOS.find((e) => e.toLowerCase() === texto(o.estampado).toLowerCase()) ?? 'Liso';
     const temporada = TEMPORADAS.find((t) => t.toLowerCase() === texto(o.temporada).toLowerCase()) ?? '';
     const marca = texto(o.marca, 40);
+    const colorPrincipal = color(o.colorPrincipal);
+    const material = texto(o.material, 30);
+    const sugerido = lavadoSugerido({ colorPrincipal, material }, secciones.find((s) => s.id === seccionId)?.tipo);
+    const metodo = METODOS.find((m) => m.toLowerCase() === texto(o.lavadoMetodo).toLowerCase()) ?? sugerido.metodo;
+    const agua = AGUAS.find((a) => a.toLowerCase() === texto(o.lavadoAgua).toLowerCase()) ?? sugerido.agua;
     return {
       nombre: texto(o.nombre, 60) || 'Prenda',
       seccionId,
       subseccion: texto(o.subseccion, 40),
-      colorPrincipal: color(o.colorPrincipal),
+      colorPrincipal,
       coloresSecundarios: (Array.isArray(o.coloresSecundarios) ? o.coloresSecundarios : []).slice(0, 3).map((c) => color(c)),
       estampado,
       marca: !marca || /descono|no visible|ninguna|n\/a/i.test(marca) ? 'Desconocida' : marca,
-      material: texto(o.material, 30),
+      material,
       temporada,
+      lavado: { metodo, agua, grupo: grupoPorColor(colorPrincipal.hex) },
       recuadro: recuadroValido(o.recuadro),
     };
   });
